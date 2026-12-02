@@ -1,0 +1,1117 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cohort Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single phone-sized app column, centred on desktop with a collapsible tester panel beside it; full-bleed on phones. A flow-map view lays every screen out as wireframe thumbnails. */
+:root{
+  --bg:#e9edf1; --surface:#ffffff; --raised:#f5f7f9; --ink:#14202b; --muted:#566473; --line:#d7dee5;
+  --brand:#1d4a73; --brand-ink:#ffffff; --brand-soft:#e3ecf5;
+  --calm:#17704f; --calm-soft:#e0f1e8; --warn:#9a4f07; --warn-soft:#fbeedb; --alert:#ad2318; --alert-soft:#fce7e4;
+  --ai:#5b3fa6; --ai-soft:#efeafb;
+  --f-ui:"Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --m1:#2a64a8; --m2:#6a4cbf; --m3:#0b7a73; --m4:#2f7a2a; --m5:#a85f0a; --m6:#b0392c;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d141b; --surface:#151f29; --raised:#1c2834; --ink:#e7edf3; --muted:#9aa8b6; --line:#2b3a48;
+  --brand:#7fb1e0; --brand-ink:#0d141b; --brand-soft:#1f3347;
+  --calm:#5cc79b; --calm-soft:#163a2c; --warn:#f0a95a; --warn-soft:#3d2a14; --alert:#ff8a7d; --alert-soft:#3f1d19;
+  --ai:#b9a3f5; --ai-soft:#2a2340; --m1:#7fb1e8; --m2:#b8a2f4; --m3:#5fd0c6; --m4:#86cf7a; --m5:#f0b061; --m6:#ff8f80; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0d141b; --surface:#151f29; --raised:#1c2834; --ink:#e7edf3; --muted:#9aa8b6; --line:#2b3a48;
+  --brand:#7fb1e0; --brand-ink:#0d141b; --brand-soft:#1f3347;
+  --calm:#5cc79b; --calm-soft:#163a2c; --warn:#f0a95a; --warn-soft:#3d2a14; --alert:#ff8a7d; --alert-soft:#3f1d19;
+  --ai:#b9a3f5; --ai-soft:#2a2340; --m1:#7fb1e8; --m2:#b8a2f4; --m3:#5fd0c6; --m4:#86cf7a; --m5:#f0b061; --m6:#ff8f80; color-scheme:dark; }
+/* Wireframe mode: same screens, greyscale, no brand colour, for flow review */
+.wf{ --surface:#ffffff; --raised:#f2f2f2; --ink:#222; --muted:#666; --line:#bdbdbd; --brand:#444; --brand-ink:#fff; --brand-soft:#e6e6e6;
+  --calm:#333; --calm-soft:#e6e6e6; --warn:#333; --warn-soft:#e0e0e0; --alert:#333; --alert-soft:#e0e0e0; --ai:#333; --ai-soft:#ececec; --bg:#d9d9d9;
+  --f-ui: "Helvetica Neue", Arial, sans-serif; color-scheme:light; }
+
+*{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html,body{ height:100%; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--f-ui); font-size:15px; line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
+.stage{ display:flex; gap:24px; justify-content:center; align-items:flex-start; padding-block:24px; }
+.phone-wrap{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.proto-note{ font-size:12px; color:var(--muted); text-align:center; }
+.phone{ width:390px; max-width:100%; height:800px; max-height:calc(100vh - 80px); min-height:640px; background:var(--surface); border-radius:28px;
+  border:1px solid var(--line); box-shadow:0 18px 50px rgba(20,32,43,.14); overflow:hidden; display:flex; flex-direction:column; position:relative; }
+.wf .phone{ box-shadow:none; border:2px solid #888; }
+.sbar{ display:flex; justify-content:space-between; padding:10px 22px 4px; font-size:12px; font-weight:600; color:var(--muted); }
+.appbar{ display:flex; align-items:center; gap:10px; padding:8px 18px 10px; border-bottom:1px solid var(--line); }
+.mark{ font-weight:700; font-size:17px; letter-spacing:-.01em; }
+.school{ margin-left:auto; font-size:11px; font-weight:600; color:var(--brand); background:var(--brand-soft); padding:4px 8px; border-radius:20px; white-space:nowrap; }
+.back{ border:0; background:none; padding:4px 6px 4px 0; font-size:20px; line-height:1; cursor:pointer; color:var(--muted); }
+.screen{ flex:1; overflow-y:auto; padding:18px 18px 22px; display:flex; flex-direction:column; gap:14px; }
+h1{ font-size:22px; line-height:1.2; margin:0; letter-spacing:-.015em; text-wrap:balance; }
+h2{ font-size:16px; margin:0; }
+p{ margin:0; }
+.sub{ color:var(--muted); font-size:14px; }
+.small{ font-size:12.5px; color:var(--muted); }
+.mono{ font-family:var(--f-mono); font-size:13px; }
+.btn{ display:block; width:100%; text-align:center; border-radius:12px; padding:13px 14px; font-weight:600; cursor:pointer; border:1px solid transparent; text-decoration:none; }
+.btn.primary{ background:var(--brand); color:var(--brand-ink); }
+.btn.secondary{ background:transparent; border-color:var(--line); color:var(--ink); }
+.btn.link{ background:none; border:0; color:var(--brand); padding:6px 0; text-align:left; width:auto; font-weight:600; }
+.btn[disabled]{ opacity:.45; cursor:not-allowed; }
+.stack{ display:flex; flex-direction:column; gap:10px; }
+.card{ border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; background:var(--surface); }
+.card.raised{ background:var(--raised); border-color:transparent; }
+.label{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.layer{ border-left:3px solid var(--line); padding:2px 0 2px 12px; display:flex; flex-direction:column; gap:4px; }
+.layer.rule{ border-color:var(--brand); } .layer.case{ border-color:var(--ink); } .layer.peers{ border-color:var(--calm); }
+.src{ font-size:12px; color:var(--muted); }
+.pill{ display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; padding:6px 11px; border-radius:20px; width:fit-content; }
+.pill.calm{ background:var(--calm-soft); color:var(--calm); } .pill.warn{ background:var(--warn-soft); color:var(--warn); }
+.pill.alert{ background:var(--alert-soft); color:var(--alert); } .pill.neutral{ background:var(--raised); color:var(--muted); }
+.pill.ai{ background:var(--ai-soft); color:var(--ai); font-size:12px; padding:4px 9px; }
+.big{ font-size:44px; font-weight:700; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+.side{ font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.side b{ color:var(--ink); }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ border:1px solid var(--line); background:var(--surface); border-radius:20px; padding:9px 12px; font-size:14px; text-align:left; cursor:pointer; }
+.field{ display:flex; flex-direction:column; gap:6px; }
+.field label{ font-weight:600; font-size:14px; }
+.field input,.field select,.field textarea{ font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px 12px; width:100%; }
+.field textarea{ min-height:170px; resize:vertical; font-size:14px; line-height:1.45; }
+.field textarea.short{ min-height:80px; }
+.field .help{ font-size:12.5px; color:var(--muted); }
+.field.err input{ border-color:var(--alert); }
+.field .msg{ font-size:13px; color:var(--alert); font-weight:600; }
+.radios{ display:flex; flex-direction:column; gap:8px; border:0; padding:0; margin:0; }
+.radios legend{ font-weight:600; font-size:14px; margin-bottom:6px; padding:0; }
+.radios label{ display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer; font-size:14px; }
+.radios input{ accent-color:var(--brand); width:18px; height:18px; flex:none; }
+.row{ display:flex; gap:10px; align-items:center; }
+.row > *{ min-width:0; }
+.track{ position:relative; height:46px; margin:6px 4px 2px; }
+.track .rail{ position:absolute; left:0; right:0; top:18px; height:10px; border-radius:6px; background:var(--raised); border:1px solid var(--line); }
+.track .band{ position:absolute; top:18px; height:10px; border-radius:6px; background:var(--calm); opacity:.85; }
+.track .me{ position:absolute; top:6px; width:3px; height:34px; background:var(--ink); border-radius:2px; transform:translateX(-1px); }
+.track .me span{ position:absolute; top:-2px; left:7px; font-size:11px; font-weight:700; white-space:nowrap; }
+.ticks{ position:relative; height:16px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; margin:0 4px; }
+.ticks span{ position:absolute; transform:translateX(-50%); }
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.stat{ background:var(--raised); border-radius:12px; padding:10px 12px; }
+.stat b{ font-size:22px; display:block; font-variant-numeric:tabular-nums; }
+.dots{ display:grid; grid-template-columns:repeat(10, 1fr); gap:5px; max-width:250px; }
+.dots i{ aspect-ratio:1; border-radius:50%; background:var(--line); display:block; }
+.dots i.on{ background:var(--calm); }
+.banner{ border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
+.banner.warn{ background:var(--warn-soft); } .banner.alert{ background:var(--alert-soft); } .banner.info{ background:var(--brand-soft); } .banner.ai{ background:var(--ai-soft); }
+.list{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; }
+.kv{ display:grid; grid-template-columns:1fr; gap:10px; }
+.kv > div{ border-bottom:1px solid var(--line); padding-bottom:10px; display:flex; flex-direction:column; gap:3px; }
+.kv > div:last-child{ border-bottom:0; }
+.facts{ display:flex; flex-wrap:wrap; gap:6px; }
+.facts span{ font-size:12px; background:var(--raised); border-radius:6px; padding:3px 7px; }
+details.used{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+details.used summary{ cursor:pointer; font-weight:600; font-size:14px; }
+details.used ul{ margin:8px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); }
+.steps{ display:flex; flex-direction:column; gap:14px; margin-top:8px; }
+.steps div{ display:flex; gap:10px; align-items:center; color:var(--muted); }
+.steps div.done{ color:var(--ink); }
+.steps i{ width:20px; height:20px; border-radius:50%; border:2px solid var(--line); flex:none; display:grid; place-items:center; font-style:normal; font-size:12px; }
+.steps div.done i{ background:var(--calm); border-color:var(--calm); color:var(--surface); }
+.steps div.doing i{ border-top-color:var(--brand); animation:spin 0.8s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .steps div.doing i{ animation:none; } }
+.mail{ display:flex; flex-direction:column; gap:12px; }
+.mailhead{ border-bottom:1px solid var(--line); padding-bottom:10px; display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--muted); }
+.mailhead b{ color:var(--ink); font-size:16px; }
+.lock{ background:linear-gradient(180deg, var(--brand) 0%, var(--ink) 100%); color:#fff; flex:1; padding:40px 16px; display:flex; flex-direction:column; gap:14px; }
+.wf .lock{ background:#555; }
+.lock .time{ font-size:56px; font-weight:600; text-align:center; letter-spacing:-.02em; }
+.lock .date{ text-align:center; opacity:.85; margin-top:-10px; }
+.notif{ background:rgba(255,255,255,.94); color:#14202b; border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; cursor:pointer; border:0; text-align:left; }
+.notif .app{ font-size:12px; font-weight:700; color:#566473; display:flex; justify-content:space-between; }
+.footer-note{ font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:10px; }
+.toast{ position:absolute; left:16px; right:16px; bottom:18px; background:var(--ink); color:var(--surface); border-radius:12px; padding:11px 14px; font-size:14px; }
+.sim{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ai); }
+
+/* tester panel */
+.panel{ width:330px; flex:none; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; font-size:13.5px; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; }
+.panel h3{ margin:0; font-size:14px; }
+.panel h4{ margin:0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.panel .task{ border:1px solid var(--line); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+.panel .task b{ font-size:13.5px; }
+.panel .task p{ font-size:12.5px; color:var(--muted); }
+.panel button.pbtn{ border:1px solid var(--line); background:var(--raised); border-radius:8px; padding:6px 9px; cursor:pointer; font-size:12.5px; font-weight:600; width:fit-content; color:var(--ink); }
+.panel button.pbtn.on{ background:var(--brand); color:var(--brand-ink); border-color:var(--brand); }
+.panel select, .panel input[type=text]{ font:inherit; font-size:12.5px; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); width:100%; }
+.panel .sess{ border:1px solid var(--line); background:var(--raised); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+.panel .timer{ font-family:var(--f-mono); font-size:20px; font-variant-numeric:tabular-nums; }
+.panel .btnrow{ display:flex; flex-wrap:wrap; gap:6px; }
+.panel .log{ font-family:var(--f-mono); font-size:11px; color:var(--muted); max-height:120px; overflow:auto; display:flex; flex-direction:column; gap:2px; }
+.panel textarea{ width:100%; min-height:90px; font-family:var(--f-mono); font-size:11px; border:1px solid var(--line); border-radius:8px; padding:6px; background:var(--surface); color:var(--ink); }
+.panel-toggle{ position:fixed; right:max(16px, env(safe-area-inset-right, 0px)); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); border:1px solid var(--line); background:var(--surface); border-radius:20px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; z-index:7; color:var(--ink); }
+
+/* flow map */
+.map{ padding-block:20px 40px; display:flex; flex-direction:column; gap:18px; margin:0 auto; }
+.map-head{ display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; justify-content:space-between; }
+.map-head h1{ font-size:24px; }
+.map-row{ display:flex; flex-direction:column; gap:8px; }
+.map-row > .label{ font-size:12px; }
+.map-groups{ display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+.map-group{ display:flex; flex-direction:column; gap:6px; }
+.map-group > span{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.map-group > div{ display:flex; gap:8px; }
+.map-arrow{ align-self:center; color:var(--muted); font-size:18px; margin-top:16px; }
+.mini{ width:125px; display:flex; flex-direction:column; gap:4px; cursor:pointer; text-align:left; flex:none; }
+.mini .frame{ width:125px; height:256px; overflow:hidden; border:1.5px solid #8a8a8a; border-radius:12px; background:#fff; position:relative; }
+.mini .inner{ width:390px; height:800px; transform:scale(.3205); transform-origin:top left; display:flex; flex-direction:column; background:var(--surface); pointer-events:none; }
+.mini:hover .frame, .mini:focus-visible .frame{ border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-soft); }
+.mini .cap{ font-size:12px; font-weight:600; line-height:1.25; }
+.mini .cap small{ display:block; font-weight:400; color:var(--muted); }
+
+.map-tabs{ display:flex; gap:6px; }
+.map-tabs button{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:20px; padding:7px 14px; font-weight:600; cursor:pointer; font-size:14px; }
+.map-tabs button[aria-selected="true"]{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+.fb-tools{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--muted); }
+.fb-tools button{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:5px 10px; cursor:pointer; font-weight:600; font-size:12.5px; }
+.fb-tools button[aria-pressed="true"]{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+.fb-scroll{ overflow:auto; border-radius:16px; background:#e3e7ec; max-height:calc(100vh - 170px); border:1px solid var(--line); }
+.fb-size{ position:relative; }
+.fb{ position:absolute; left:0; top:0; transform-origin:0 0; }
+.fb svg{ position:absolute; left:0; top:0; overflow:visible; }
+.fb .scr{ position:absolute; display:flex; flex-direction:column; gap:3px; cursor:pointer; }
+.fb .scr .num{ font:700 12.5px var(--f-ui); color:#1f2328; white-space:nowrap; }
+.fb .scr .num b{ color:var(--fc) !important; }
+.fb .scr .num b{ color:#5a5f6b; font-weight:700; margin-right:4px; }
+.fb .scr .frame{ overflow:hidden; border:2px solid var(--fc); border-radius:12px; background:var(--surface); box-shadow:0 4px 14px rgba(20,32,43,.12); }
+.fb .scr.ghost{ opacity:.55; }
+.fb .scr.ghost .frame{ border-style:solid; box-shadow:none; }
+.fb .tag .sw{ display:inline-block; width:12px; height:12px; border-radius:3px; background:var(--fc); margin-right:7px; vertical-align:-1px; }
+.map.printing{ padding:0; max-width:none; } body:has(.map.printing){ padding:0; background:#eef1f4; }
+.map.printing .fb{ position:relative; }
+.fb .scr .inner{ width:390px; height:800px; transform-origin:top left; display:flex; flex-direction:column; background:var(--surface); pointer-events:none; }
+.fb .scr .cap{ font:500 10.5px var(--f-ui); color:#4a505a; max-width:150px; line-height:1.25; }
+.fb .scr:hover .frame, .fb .scr:focus-visible .frame{ border-color:#1d4a73; box-shadow:0 0 0 3px rgba(29,74,115,.25); }
+.fb .scr:focus{ outline:none; }
+.fb .scr.fail .frame{ border-style:dashed; }
+.fb.wf .scr .frame{ border-color:#8d939b; }
+.fb .tag{ position:absolute; font:700 10.5px var(--f-ui); letter-spacing:.08em; text-transform:uppercase; color:#3d434c; white-space:nowrap; }
+.fb .tag i{ font-style:normal; font-weight:500; letter-spacing:0; text-transform:none; color:#5a606a; }
+.mm-wrap{ overflow:auto; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.mm-wrap svg{ display:block; }
+.mm-node{ cursor:pointer; }
+.mm-node:hover rect, .mm-node:focus-visible rect{ stroke-width:3; }
+.mm-node:focus{ outline:none; }
+.mm-legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--muted); align-items:center; }
+.mm-legend i{ display:inline-block; width:22px; height:12px; border-radius:6px; vertical-align:-1px; margin-right:6px; border:1.5px solid var(--muted); }
+.mm-legend i.dash{ border-style:dashed; }
+.shot body, body.shot{ padding:0; }
+body.shot .stage{ padding:0; justify-content:flex-start; } body.shot .phone{ border-radius:0; border:0; box-shadow:none; height:844px; max-height:none; min-height:0; width:390px; }
+body.shot .proto-note, body.shot .panel, body.shot .panel-toggle{ display:none; }
+@media (max-width: 760px){
+  .stage{ padding-block:0; }
+  .panel{ position:fixed; inset:auto 8px calc(56px + env(safe-area-inset-bottom, 0px)) 8px; width:auto; max-height:72vh; z-index:6; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  .phone{ width:100%; border-radius:0; border:0; box-shadow:none; height:100vh; max-height:none; min-height:0; }
+  .proto-note{ display:none; }
+  .map-row .map-groups{ gap:10px; }
+  .panel-toggle{ padding:6px 10px; font-size:11.5px; opacity:.85; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <div class="phone-wrap">
+    <div class="proto-note">Prototype · simulated data · “today” is Tue, Oct 7, 2026 · <button type="button" id="maplink" style="border:0;background:none;padding:0;color:var(--brand);font-weight:600;cursor:pointer;font-size:12px;text-decoration:underline">Open map</button></div>
+    <div class="phone" id="phone"></div>
+  </div>
+  <aside class="panel" id="panel" hidden></aside>
+</div>
+<div class="map" id="map" hidden></div>
+<button class="panel-toggle" id="ptoggle" type="button">Tester controls</button>
+
+<script>
+(function(){
+const TODAY = new Date(2026, 9, 7); // Oct 7, 2026
+const DAY = 86400000;
+const CARD_MAIL_DAYS = 10; // assumption: cards arrive by mail ~1–2 weeks after approval
+const fmt = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+const fmtY = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+const filedDate = () => new Date(S.filed+'T00:00:00');
+
+/* Simulated cohorts (Wizard-of-Oz data). Curve = censoring-aware share approved by elapsed day. */
+const CURVE_A = [[0,0],[30,0],[41,.10],[50,.30],[60,.48],[64,.55],[75,.65],[90,.76],[104,.84],[118,.90],[133,.93],[150,.95],[182,.97],[240,.99],[400,.995]];
+const COHORTS = {
+  A:{ centre:'Potomac Service Center', month:'August', degree:"master's", n:31, approved:22, waiting:9, lo:41, hi:118, relaxed:null, curve:CURVE_A, widen:1 },
+  L:{ centre:'Nebraska Service Center', month:'July–September', degree:"master's", n:12, approved:7, waiting:5, lo:38, hi:131, relaxed:'filing month from August to July–September', curve:[[0,0],[30,0],[38,.10],[55,.35],[70,.52],[90,.68],[110,.80],[131,.90],[160,.95],[400,.99]], widen:1.9 },
+  B:{ centre:'California Service Center', month:'July–September', degree:'all graduate', n:6, relaxed:'filing month to July–September and the degree level to all graduate students' }
+};
+const RECEIPTS = { 'IOE0912345678':'A', 'LIN2690054321':'L', 'WAC2690012345':'B', 'IOE0900000000':'NF' };
+const INQUIRY_DAY = 197;
+
+/* Reviewed rule passages (the only text the AI may use) */
+const PASSAGES = {
+  received:{ id:'R-014', title:'Is it normal to still see “Case Was Received”?',
+    body:['Yes. USCIS shows “Case Was Received” until it makes a decision. There is no status in between.','USCIS currently publishes <b>3.5 to 5 months</b> for most OPT applications (Form I‑765).'] },
+  time:{ id:'R-009', title:'How long is the OPT wait right now?',
+    body:['USCIS currently publishes <b>3.5 to 5 months</b> for most OPT applications (Form I‑765).','This national figure covers everyone. It can’t tell you how students who filed when you did are doing.'] }
+};
+
+function share(curve, d){
+  if (d <= curve[0][0]) return 0;
+  for (let i=1;i<curve.length;i++){ const [x1,y1]=curve[i-1], [x2,y2]=curve[i];
+    if (d<=x2){ return y1 + (y2-y1)*((d-x1)/(x2-x1||1)); } }
+  return curve[curve.length-1][1];
+}
+function interval(p, c){ const w = Math.min(.45, 0.26*Math.sqrt(p*(1-p))*c.widen + 0.02);
+  return [Math.max(0, Math.round((p-w)*100)), Math.min(99, Math.round((p+w)*100))]; }
+
+const S = {
+  screen:'email', history:[], wf:false, shot:false,
+  filed:'2026-08-04', degree:"Master's", receipt:'', receiptErr:'', filedErr:'',
+  cohort:'A', question:'', ans:'received', qbSource:'', qbText:'', qbSent:false, qbFrom:'ask',
+  reportSent:false, reportErr:'', flagged:{},
+  dateQ:'', dateFor:'Start work', decision:'', toast:'', receiptPath:''
+};
+
+const elapsed = () => S.filed ? daysBetween(filedDate(), TODAY) : 0;
+
+function appbar(opts={}){
+  const back = opts.back ? `<button class="back" data-back aria-label="Back">‹</button>` : '';
+  return `<div class="appbar">${back}<span class="mark">Cohort</span><span class="school" title="Offered by your school">✓ International Student Office</span></div>`;
+}
+const sbar = () => `<div class="sbar"><span>9:41</span><span>Tue, Oct 7</span></div>`;
+const legal = `<p class="footer-note">Information and peer outcomes, not legal advice. For your specific situation, ask your advisor at the International Student Office.</p>`;
+const ruleSrc = `<span class="src">Source: USCIS processing times · Reviewed by an immigration attorney, Sep 30, 2026</span>`;
+
+function usedBox(pid){ const p = PASSAGES[pid]; return `<details class="used">
+  <summary>What Cohort used to answer this</summary>
+  <ul>
+    <li>The AI read <b>only your question</b>. It did not see your case details.</li>
+    <li>It matched reviewed passage <b>${p.id}</b>: “${p.title}”</li>
+    <li>It can only rephrase reviewed passages. It produces no numbers and can’t write new rules.</li>
+    <li>An immigration attorney reviews every passage. This one was reviewed on Sep 30, 2026.</li>
+  </ul></details>`; }
+
+const SCREENS = {
+  email: () => `${sbar()}
+    <div class="screen"><div class="mail">
+      <div class="mailhead"><span>From: International Student Office</span><b>You filed for OPT. Know whether your wait is normal.</b><span>To: you · Oct 7</span></div>
+      <p>Hi,</p>
+      <p>Our office now offers <b>Cohort</b> to students waiting on OPT. It shows how students who filed when you did are doing, and tells you if your case ever needs attention, so you don’t have to keep checking.</p>
+      <p>It’s free for students. Sign in with your school account.</p>
+      <button class="btn primary" data-go="signin">Open Cohort</button>
+      <p class="small">Questions? Reply to this email or book an advising appointment.</p>
+    </div></div>`,
+
+  signin: () => `${sbar()}${appbar()}
+    <div class="screen" style="justify-content:center">
+      <div class="stack" style="gap:16px">
+        <h1>Know whether your OPT wait is normal</h1>
+        <p class="sub">Offered by your school’s International Student Office. Free for students.</p>
+        <button class="btn primary" data-go="ask">Sign in with your school account</button>
+        <p class="small">Cohort never sees your school password.</p>
+        <p class="sim">Prototype: sign-in is simulated</p>
+      </div>
+    </div>`,
+
+  ask: () => `${sbar()}${appbar()}
+    <div class="screen">
+      <h1>What do you want to know?</h1>
+      <div class="chips">
+        <button class="chip" data-q="Is it normal that my case still says “Case Was Received”?">Is it normal that my case still says “Case Was Received”?</button>
+        <button class="chip" data-q="Can I start volunteering while my OPT is pending?">Can I start volunteering while my OPT is pending?</button>
+      </div>
+      <form class="field" id="qform">
+        <label for="qtext">Or type your question</label>
+        <input id="qtext" name="qtext" placeholder="Type your question" autocomplete="off">
+        <button class="btn secondary" type="submit">Ask</button>
+      </form>
+      <div class="card raised">
+        <h2>See where your case stands</h2>
+        <p class="sub">Connect your case to compare your wait with students who filed when you did.</p>
+        <button class="btn link" data-go="privacy">Connect my case →</button>
+      </div>
+    </div>`,
+
+  answer: () => { const p = PASSAGES[S.ans]; const flagged = S.flagged[S.ans]; return `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      ${flagged ? `<div class="banner warn"><b>Being re-checked</b><span class="small" style="color:inherit">A student reported a problem with this answer. An advisor is reviewing it. Until then, check with your advisor before acting on it.</span></div>` : `<span class="pill ai">Assembled from reviewed passages</span>`}
+      <h1>${p.title}</h1>
+      <div class="layer rule">
+        <span class="label">The rule</span>
+        ${p.body.map(b=>`<p>${b}</p>`).join('')}
+        ${ruleSrc}
+      </div>
+      <div class="layer case">
+        <span class="label">Your case</span>
+        <p class="sub">Connect your case to see which day you’re on.</p>
+      </div>
+      <div class="layer peers">
+        <span class="label">Students like you</span>
+        <p class="sub">Connect your case to compare with students who filed in your month, at your service center.</p>
+      </div>
+      ${usedBox(S.ans)}
+      <button class="btn primary" data-go="privacy">Connect my case</button>
+      ${flagged ? `<p class="small">You reported this answer. Thanks.</p>` : `<button class="btn link" data-report>This answer looks wrong</button>`}
+      ${legal}
+    </div>`; },
+
+  closest: () => { const p = PASSAGES.time; return `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <span class="pill neutral">Closest reviewed answer · not an exact match</span>
+      <div class="card raised"><span class="label">You asked</span><p>“${esc(S.question)}”</p></div>
+      <p class="sub">We don’t have a reviewed answer for exactly that. This is the closest one:</p>
+      <div class="layer rule">
+        <span class="label">${p.title}</span>
+        ${p.body.map(b=>`<p>${b}</p>`).join('')}
+        ${ruleSrc}
+      </div>
+      ${usedBox('time')}
+      <h2>Does this answer your question?</h2>
+      <button class="btn secondary" data-closest="yes">Yes, it does</button>
+      <button class="btn secondary" data-closest="no">No, ask my advisor</button>
+    </div>`; },
+
+  report: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      ${S.reportSent ? `
+        <span class="pill calm">✓ Report sent</span>
+        <h1>Sent to the International Student Office</h1>
+        <p class="sub">An advisor will review this answer. Until they do, it shows <b>“Being re-checked”</b> to every student who sees it.</p>
+        <button class="btn secondary" data-go="answer">Back to the answer</button>
+        <p class="sim">Prototype: nothing is actually sent</p>` : `
+        <h1>What’s wrong with this answer?</h1>
+        <p class="sub">“${PASSAGES[S.ans].title}”</p>
+        <form class="stack" id="reportform">
+          <fieldset class="radios"><legend>Choose one</legend>
+            <label><input type="radio" name="why" value="situation"> It doesn’t match my situation</label>
+            <label><input type="radio" name="why" value="advisor"> It disagrees with what my advisor told me</label>
+            <label><input type="radio" name="why" value="outdated"> It looks out of date</label>
+            <label><input type="radio" name="why" value="other"> Something else</label>
+          </fieldset>
+          ${S.reportErr?`<span class="small" style="color:var(--alert);font-weight:600">${S.reportErr}</span>`:''}
+          <div class="field"><label for="rnote">Add a note (optional)</label><textarea id="rnote" name="rnote" class="short" placeholder="What did you expect it to say?"></textarea></div>
+          <button class="btn primary" type="submit">Send to my advisor’s office</button>
+          <p class="small">Your advisor’s office reviews every report. Your case details are not included.</p>
+        </form>`}
+    </div>`,
+
+  noanswer: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <span class="pill neutral">No reviewed answer</span>
+      <h1>We don’t have a reviewed answer for that</h1>
+      <p class="sub">Cohort only answers OPT questions that an immigration attorney has reviewed. We won’t guess. Your advisor can answer this one.</p>
+      <div class="card raised"><span class="label">Your question</span><p>“${esc(S.question)}”</p></div>
+      <button class="btn primary" data-qb="noanswer">Ask my advisor</button>
+      <button class="btn secondary" data-go="ask">Ask something else</button>
+    </div>`,
+
+  privacy: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <h1>Before you connect your case</h1>
+      <p class="sub">Here’s exactly what Cohort uses, and who can see it.</p>
+      <div class="kv">
+        <div><b>Filing date and degree level</b><span class="small">Used to find students like you. Only you can see them.</span></div>
+        <div><b>Receipt number (optional)</b><span class="small">Used to check your case status on USCIS once a day. Never shown to anyone, including your advisor. You can skip it and see a limited view.</span></div>
+        <div><b>Your result, once your case is decided</b><span class="small">Added to the group anonymously (approved, and after how many days). It can’t be traced to you, so it can’t be removed later.</span></div>
+      </div>
+      <p class="small">You can delete your account and personal data at any time. We confirm within 24 hours.</p>
+      <button class="btn primary" data-go="case">Continue</button>
+      <button class="btn secondary" data-go="ask">Not now</button>
+    </div>`,
+
+  case: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <h1>Connect your case</h1>
+      <form class="stack" id="caseform" novalidate>
+        <div class="field ${S.filedErr?'err':''}">
+          <label for="filed">Date you filed your OPT application</label>
+          <input id="filed" name="filed" type="date" value="${S.filed}" max="2026-10-07">
+          ${S.filedErr?`<span class="msg">${S.filedErr}</span>`:''}
+        </div>
+        <div class="field">
+          <label for="degree">Degree level</label>
+          <select id="degree" name="degree">${["Bachelor's","Master's","Doctoral"].map(o=>`<option ${o===S.degree?'selected':''}>${o}</option>`).join('')}</select>
+        </div>
+        <div class="field ${S.receiptErr?'err':''}">
+          <label for="receipt">Receipt number</label>
+          <input id="receipt" name="receipt" class="mono" value="${esc(S.receipt)}" placeholder="IOE0123456789" autocomplete="off" spellcheck="false" maxlength="16">
+          ${S.receiptErr?`<span class="msg">${S.receiptErr}</span>`:''}
+          <span class="help">3 letters and 10 numbers. It’s on your receipt notice (Form I‑797C) and in your USCIS account.</span>
+        </div>
+        <button class="btn primary" type="submit">Check my case</button>
+        <button class="btn secondary" type="button" data-skip>Continue without a receipt number</button>
+        <span class="small">You can add it later. Without it, we can show the national figure but can’t compare you with similar students or watch your case.</span>
+      </form>
+    </div>`,
+
+  limited: () => { const d = elapsed(); const filed = filedDate(); return `${sbar()}${appbar()}
+    <div class="screen">
+      <p class="small">Not connected · based on the filing date you entered</p>
+      <div class="big">Day ${d}</div>
+      <span class="pill neutral">Limited view: no receipt number</span>
+      <div class="layer rule"><span class="label">What we can tell you</span>
+        <p>The USCIS national figure is <b>3.5 to 5 months</b> for most OPT cases. For you, that’s about <b>${fmt(addDays(filed,106))} to ${fmt(addDays(filed,152))}</b>.</p>
+        <p>${d < 106 ? 'You’re on day '+d+', before that window starts.' : d <= 152 ? 'You’re on day '+d+', inside that window.' : 'You’re on day '+d+', past that window.'} This figure covers everyone, not students like you.</p>
+        <span class="src">Source: USCIS processing times · Oct 2026</span></div>
+      <div class="card raised"><span class="label">Without your receipt number, Cohort can’t</span>
+        <ul class="list"><li>compare you with students at your service center</li><li>check your case every day for you</li><li>tell you if something changes or needs attention</li></ul>
+        <span class="small">Your receipt number is only used to check your status. It’s never shown to anyone, including your advisor.</span></div>
+      <button class="btn primary" data-go="case">Add my receipt number</button>
+      <button class="btn secondary" disabled title="Needs a connected case">Check a date (needs your receipt number)</button>
+      <button class="btn link" data-qb="limited">Ask my advisor instead</button>
+      ${legal}
+    </div>`; },
+
+  checking: () => `${sbar()}${appbar()}
+    <div class="screen">
+      <h1>Checking your case</h1>
+      <p class="sub">This takes a few seconds.</p>
+      <div class="steps" id="steps">
+        <div class="doing"><i></i>Confirming your receipt number with USCIS</div>
+        <div><i></i>Finding students who filed when you did</div>
+        <div><i></i>Working out the normal range</div>
+      </div>
+      <p class="sim" style="margin-top:auto">Prototype: results are simulated</p>
+    </div>`,
+
+  notfound: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <span class="pill alert">Case not found</span>
+      <h1>We couldn’t find a case with that number</h1>
+      <p class="mono">${esc(S.receipt)}</p>
+      <p class="sub">This is usually a typo. Check the number on your receipt notice (Form I‑797C). Nothing is being watched until we find your case.</p>
+      <button class="btn primary" data-fix>Fix the number</button>
+      <button class="btn secondary" data-go="ask">Keep using answers without connecting</button>
+    </div>`,
+
+  status: () => statusScreen(false),
+  stale: () => statusScreen(true),
+
+  explain: () => { const c = COHORTS[S.cohort]; return `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <h1>How we worked this out</h1>
+      <div class="kv">
+        <div><b>Who is in your group</b><span class="small">${c.n} students who filed in ${c.month} 2026 at ${c.centre}, ${c.degree} level. Only cases we confirmed through USCIS status checks count. Nothing is self-reported.</span></div>
+        <div><b>${c.relaxed ? 'What we widened' : 'Nothing was widened'}</b><span class="small">${c.relaxed ? 'There weren’t enough students in your exact group, so we widened the ' + c.relaxed + '.' : 'Your group matches your service center, filing month and degree level exactly.'}</span></div>
+        <div><b>The normal range</b><span class="small">Day ${c.lo} to day ${c.hi}: 8 in 10 similar students were approved in this window, and 9 in 10 by day ${c.hi}. It includes students who are still waiting, so it isn’t skewed toward fast cases.</span></div>
+        <div><b>What it isn’t</b><span class="small">It isn’t a prediction for your case, and it isn’t legal advice. USCIS decides each case individually.</span></div>
+        <div><b>Where the numbers come from</b><span class="small">They’re counted from real cases. No number here is generated by AI.</span></div>
+      </div>
+      <button class="btn secondary" data-go="case">Correct my filing date or degree</button>
+      <button class="btn link" data-toast="Thanks. We’ll check this group’s data.">Report a problem with these numbers</button>
+    </div>`; },
+
+  askdate: () => `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <h1>Check a date</h1>
+      <p class="sub">See how students like you were doing by a date that matters to you.</p>
+      <form class="stack" id="dateform" novalidate>
+        <div class="field">
+          <label for="dateq">Date</label>
+          <input id="dateq" name="dateq" type="date" value="${S.dateQ}" min="2026-10-08">
+          ${S.dateErr?`<span class="msg">${S.dateErr}</span>`:''}
+        </div>
+        <div class="field">
+          <label for="datefor">What is this date for?</label>
+          <select id="datefor" name="datefor">${['Start work','Travel','Lease or move','Something else'].map(o=>`<option ${o===S.dateFor?'selected':''}>${o}</option>`).join('')}</select>
+        </div>
+        <button class="btn primary" type="submit">Check this date</button>
+      </form>
+    </div>`,
+
+  odds: () => oddsScreen(),
+
+  commit: () => `${sbar()}${appbar()}
+    <div class="screen">
+      <span class="pill calm">✓ Watching your case</span>
+      <h1>You’re set. You can close Cohort.</h1>
+      <div class="card raised"><span class="label">Your decision</span><p>${esc(S.decision)}</p></div>
+      <p>We check your case every morning, so you don’t need to check USCIS. <b>We’ll only message you if:</b></p>
+      <ul class="list">
+        <li>your status changes</li>
+        <li>you’re still waiting on <b>${fmt(addDays(filedDate(), COHORTS[S.cohort].hi))}</b>, the end of the normal range</li>
+        <li>we can’t check your case</li>
+      </ul>
+      <p class="small">Last checked today, 7:02 AM.</p>
+      <button class="btn secondary" data-go="status">Back to my case</button>
+      <button class="btn link" data-go="approved">Prototype: skip ahead to approval →</button>
+    </div>`,
+
+  approved: () => `${sbar()}${appbar()}
+    <div class="screen">
+      <span class="pill calm">✓ Approved</span>
+      <h1>Your OPT was approved on day 79 (Oct 22)</h1>
+      <div class="layer rule"><span class="label">The rule</span><p>Your card (EAD) usually arrives by mail 1–2 weeks after approval. You can start work once you have it and your start date has arrived.</p><span class="src">Reviewed by an immigration attorney, Sep 30, 2026</span></div>
+      <div class="card raised"><span class="label">Your result helps the next student</span><p>Your result was added to your group anonymously. ${COHORTS.A.n+1} students are in it now.</p></div>
+      <p class="small">We’ve stopped watching your case. You can delete your account any time in Settings.</p>
+    </div>`,
+
+  thin: () => { const c = COHORTS.B; const d = elapsed(); return `${sbar()}${appbar()}
+    <div class="screen">
+      <p class="small">Last checked today, 7:02 AM · watching daily</p>
+      <div class="row"><div class="big">Day ${d}</div></div>
+      <span class="pill neutral">Not enough similar cases yet</span>
+      <p>We found only <b>${c.n} students</b> like you at ${c.centre}, even after we widened the ${c.relaxed}. That’s too few to give you a fair range, so we won’t show one.</p>
+      <div class="layer rule"><span class="label">What we can tell you</span><p>The USCIS national figure is <b>3.5 to 5 months</b> for most OPT cases. This is for everyone, not your group.</p><span class="src">Source: USCIS processing times · Oct 2026</span></div>
+      <div class="card raised"><p>We’ll keep watching your case, and we’ll tell you as soon as at least 10 similar cases are in.</p></div>
+      <button class="btn primary" data-qb="thin">Ask my advisor about my wait</button>
+      <button class="btn secondary" disabled title="Needs at least 10 similar cases">Check a date (needs 10 similar cases)</button>
+      ${legal}
+    </div>`; },
+
+  notif: () => `<div class="lock">
+      <div class="time">7:05</div><div class="date">Tuesday, October 7</div>
+      <button class="notif" data-go="outside" data-c="C">
+        <span class="app"><span>COHORT</span><span>now</span></span>
+        <b>Your case has passed the usual range</b>
+        <span>This isn’t a sign of a problem. Tap to see your one next step.</span>
+      </button>
+      <p class="small" style="color:#fff;opacity:.75;text-align:center;margin-top:auto">Tap the notification</p>
+    </div>`,
+
+  outside: () => `${sbar()}${appbar()}
+    <div class="screen">
+      <p class="small">Last checked today, 7:01 AM · watching daily</p>
+      <div class="big">Day 121</div>
+      <span class="pill warn">Past the usual range</span>
+      <div class="track" aria-label="Normal range day 41 to 118; you are at day 121">
+        <div class="rail"></div><div class="band" style="left:${pct(41)}%;width:${pct(118)-pct(41)}%"></div>
+        <div class="me" style="left:${pct(121)}%"><span>You</span></div>
+      </div>
+      <div class="ticks"><span style="left:0%">0</span><span style="left:${pct(41)}%">41</span><span style="left:${pct(118)}%">118</span><span style="left:100%">150</span></div>
+      <p>9 in 10 students like you are approved by day 118. You’re past that, but you’re not alone: <b>3 of 34</b> similar students were still waiting at this point.</p>
+      <div class="kv">
+        <div><b>What this means</b><span class="small">Your case is taking longer than usual. Nothing in your status suggests a problem.</span></div>
+        <div><b>What it doesn’t mean</b><span class="small">It isn’t a denial, and it doesn’t mean your application has an error.</span></div>
+      </div>
+      <div class="banner info"><span class="label">Your one next step</span><p>Send your advisor a short note with your case details attached. We drafted it for you.</p></div>
+      <button class="btn primary" data-qb="outside">Review the note to my advisor</button>
+      <p class="small">From Dec 22 (day 197) you can also ask USCIS directly with a case inquiry. We’ll remind you.</p>
+    </div>`,
+
+  qb: () => { const toCase = !['ask','answer','noanswer','closest'].includes(S.qbFrom); return `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      ${S.qbSent ? `
+        <span class="pill calm">✓ Sent</span>
+        <h1>Sent to the International Student Office</h1>
+        <p class="sub">Advisors usually reply in 2–4 days, by email. Your case details were attached, so you shouldn’t need to explain again.</p>
+        <button class="btn secondary" data-home>${toCase?'Back to my case':'Back to my questions'}</button>
+        <p class="sim">Prototype: nothing is actually sent</p>` : `
+        <h1>Note to your advisor</h1>
+        <span class="pill ai">Drafted by Cohort from your words. Edit anything.</span>
+        <div class="field"><label for="qbtext">Message</label><textarea id="qbtext">${esc(S.qbText)}</textarea></div>
+        <div class="stack" style="gap:6px"><span class="label">Attached case details</span>
+          <div class="facts"><span>Filed ${fmtY(filedDate())}</span><span>${esc(S.degree)}</span><span>Day ${elapsed()}</span><span>${S.receipt?'Receipt connected':'Receipt not connected'}</span></div>
+          <span class="small">Your receipt number is not shared, only the facts above.</span></div>
+        <button class="btn primary" data-send>Send to my advisor</button>
+        <p class="small">Nothing is sent until you tap Send.</p>`}
+    </div>`; }
+};
+
+function statusScreen(stale){
+  const c = COHORTS[S.cohort]; const d = elapsed(); const actDate = addDays(filedDate(), Math.min(c.hi, INQUIRY_DAY));
+  if (stale) return `${sbar()}${appbar()}
+    <div class="screen">
+      <div class="banner alert"><b>We haven’t been able to check your case since Oct 3 (4 days ago).</b>
+        <span class="small" style="color:inherit">An old result could be wrong, so we’ve hidden your range and odds until we can check again. No news here does not mean no news from USCIS.</span></div>
+      <div class="big">Day ${d}</div>
+      <span class="pill neutral">Range hidden: case not checked recently</span>
+      <p class="sub">What you can do now:</p>
+      <button class="btn primary" data-retry>Try checking again</button>
+      <a class="btn secondary" href="https://egov.uscis.gov/" target="_blank" rel="noopener">Check on the USCIS website myself ↗</a>
+    </div>`;
+  const inside = d <= c.hi; const lowConf = c.n < 15;
+  return `${sbar()}${appbar()}
+    <div class="screen">
+      <p class="small">✓ Last checked today, 7:02 AM · watching daily</p>
+      <div class="big">Day ${d}</div>
+      <span class="pill ${inside?'calm':'warn'}">${inside?'Inside the normal range':'Past the usual range'}</span>
+      <div class="track" aria-label="Normal range day ${c.lo} to ${c.hi}; you are at day ${d}">
+        <div class="rail"></div><div class="band" style="left:${pct(c.lo)}%;width:${pct(c.hi)-pct(c.lo)}%"></div>
+        <div class="me" style="left:${pct(d)}%"><span>You</span></div>
+      </div>
+      <div class="ticks"><span style="left:0%">0</span><span style="left:${pct(c.lo)}%">${c.lo}</span><span style="left:${pct(c.hi)}%">${c.hi}</span><span style="left:100%">150</span></div>
+      <p>8 in 10 students like you are approved between <b>day ${c.lo}</b> and <b>day ${c.hi}</b>.</p>
+      <div class="stats"><div class="stat"><b>${c.approved}</b><span class="small">approved</span></div><div class="stat"><b>${c.waiting}</b><span class="small">still waiting</span></div></div>
+      <p class="small">Out of ${c.n} students who filed in ${c.month} at ${c.centre}, ${c.degree} level.${c.relaxed?' We widened the '+c.relaxed+'.':''}</p>
+      ${lowConf?`<div class="banner warn"><b>Low confidence</b><span class="small" style="color:inherit">Only ${c.n} similar students so far, so this range is a rough guide. It will get sharper as more cases come in.</span></div>`:''}
+      <div class="card raised"><p>${inside?`There’s nothing you need to do right now. If you’re still waiting on <b>${fmt(actDate)}</b>, we’ll tell you what to do next.`:'You’re past the usual range. See your next step.'}</p></div>
+      <button class="btn primary" data-go="askdate">Check a date (start work, travel…)</button>
+      <button class="btn link" data-go="explain">How we worked this out</button>
+      ${legal}
+    </div>`;
+}
+
+function oddsScreen(){
+  const c = COHORTS[S.cohort]; const target = new Date(S.dateQ+'T00:00:00');
+  const day = daysBetween(filedDate(), target); const pApp = share(c.curve, day);
+  const startWork = S.dateFor === 'Start work';
+  const pCard = share(c.curve, day - CARD_MAIL_DAYS);
+  const lead = startWork ? pCard : pApp;
+  const [lo, hi] = interval(lead, c); const pc = Math.round(lead*100); const on = Math.round(lead*20); const lowConf = c.n < 15;
+  return `${sbar()}${appbar({back:true})}
+    <div class="screen">
+      <p class="sub">By <b>${fmtY(target)}</b> (day ${day}) · ${esc(S.dateFor.toLowerCase())}</p>
+      <div class="row" style="align-items:flex-end;gap:14px;flex-wrap:wrap"><div class="big">${pc}%</div>${startWork?`<div class="side">Approved by then: <b>${Math.round(pApp*100)}%</b></div>`:''}</div>
+      <p>${startWork ? 'of students like you had their card (EAD) in hand by this date, so they could start work.' : 'of students like you were approved by this point.'}</p>
+      <div class="dots" aria-hidden="true">${Array.from({length:20},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>
+      <p class="small">About ${on} in 20. Likely between <b>${lo}%</b> and <b>${hi}%</b>. Based on ${c.n} students.</p>
+      ${lowConf?`<div class="banner warn"><b>Low confidence</b><span class="small" style="color:inherit">Based on only ${c.n} students, after we widened the ${c.relaxed}. The range is wide. Use it as a rough guide, or ask your advisor.</span></div>`:''}
+      <p class="small">This is how similar students did. It is not a promise about your case.</p>
+      ${startWork?`<div class="layer rule"><span class="label">Why two numbers</span><p>To start work you need your card (EAD) in hand, not just an approval. Cards usually arrive 1–2 weeks after approval, so we count students approved at least ${CARD_MAIL_DAYS} days before your date.</p><span class="src">Rule reviewed by an immigration attorney, Sep 30, 2026 · ${CARD_MAIL_DAYS}-day mail time is our estimate</span></div>`:''}
+      <span class="label">What will you do?</span>
+      <div class="stack">
+        <button class="btn secondary" data-decide="${startWork?'Confirm':'Go ahead with'} ${fmt(target)}">${startWork?'Confirm':'Go ahead with'} ${fmt(target)}</button>
+        <button class="btn secondary" data-go="askdate">Check a later date</button>
+        <button class="btn secondary" data-decide="Wait and decide later">Wait and decide later</button>
+        <button class="btn secondary" data-decide="Pay for premium processing ($1,780)">Pay for premium processing ($1,780)</button>
+      </div>
+    </div>`;
+}
+
+function pct(day){ return Math.max(0, Math.min(100, day/150*100)); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+
+const QB_TEXT = {
+  noanswer: () => `Hi, I filed for OPT on ${fmtY(filedDate())} and my application is still pending.\n\nMy question: ${S.question}\n\nThank you!`,
+  closest: () => `Hi, I filed for OPT on ${fmtY(filedDate())} and my application is still pending.\n\nMy question: ${S.question}\n\nCohort's closest reviewed answer didn't cover this. Thank you!`,
+  thin: () => `Hi, I filed for OPT on ${fmtY(filedDate())} (${S.degree}, California Service Center). I'm on day ${elapsed()} and Cohort doesn't have enough similar cases to compare.\n\nIs my wait within what you'd expect, and is there anything I should do now?\n\nThank you!`,
+  limited: () => `Hi, I filed for OPT on ${fmtY(filedDate())} (${S.degree}) and I'm on day ${elapsed()}.\n\nIs my wait within what you'd expect, and is there anything I should do now?\n\nThank you!`,
+  outside: () => `Hi, I filed for OPT on Jun 8, 2026 (Master's, Potomac Service Center). I'm on day 121, which is past the usual range for similar students.\n\nIs there anything I should do now, or should I wait until I can submit a case inquiry on Dec 22?\n\nThank you!`
+};
+
+/* Question routing: exact reviewed match → answer; partial match → closest answer; no match → no answer */
+function route(q){
+  if (/normal|received/i.test(q)) { S.ans='received'; return 'answer'; }
+  if (/how long|taking|processing|wait|months|time|when will|approve/i.test(q)) return 'closest';
+  return 'noanswer';
+}
+
+function go(screen, push=true){ if (push && S.screen!==screen) S.history.push(S.screen); S.screen = screen; logEvent('screen', screen); render(); }
+function render(){
+  const ph = document.getElementById('phone');
+  ph.innerHTML = SCREENS[S.screen]() + (S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'');
+  const sc = ph.querySelector('.screen'); if (sc) sc.scrollTop = 0;
+  document.documentElement.classList.toggle('wf', S.wf);
+  if (S.screen==='checking' && !S.shot) runChecking();
+  updatePanel();
+}
+
+function runChecking(){
+  const rows = [...document.querySelectorAll('#steps > div')];
+  let i = 0;
+  const tick = () => { if (S.screen!=='checking') return;
+    if (i>0){ rows[i-1].className='done'; rows[i-1].querySelector('i').textContent='✓'; }
+    if (i<rows.length){ rows[i].className='doing'; i++; setTimeout(tick, 800); }
+    else setTimeout(() => { if (S.screen!=='checking') return;
+      const k = S.pendingResult; S.history = S.history.filter(h=>h!=='checking');
+      if (k==='NF') go('notfound', false); else if (k==='B'){ S.cohort='B'; go('thin', false);} else { S.cohort=k; go('status', false);} }, 450);
+  };
+  tick();
+}
+
+document.getElementById('phone').addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.go){ if (t.dataset.c==='C'){ S.filed='2026-06-08'; S.cohort='A'; } go(t.dataset.go); }
+  else if ('back' in t.dataset){ const prev = S.history.pop(); logEvent('back', prev||''); if (prev){ S.screen = prev; render(); } }
+  else if (t.dataset.q){ S.question = t.dataset.q; logEvent('question', S.question); go(route(S.question)); }
+  else if (t.dataset.qb){ S.qbFrom=S.screen; S.qbSource=t.dataset.qb; S.qbText=QB_TEXT[t.dataset.qb](); S.qbSent=false; go('qb'); }
+  else if ('send' in t.dataset){ const ta=document.getElementById('qbtext'); if (ta) S.qbText=ta.value; S.qbSent=true; logEvent('decision','Sent advisor note ('+S.qbSource+')'); render(); }
+  else if ('report' in t.dataset){ S.reportSent=false; S.reportErr=''; go('report'); }
+  else if (t.dataset.closest){ logEvent('decision', 'Closest answer: '+(t.dataset.closest==='yes'?'yes, it answers':'no, ask advisor'));
+    if (t.dataset.closest==='yes'){ S.ans='time'; go('answer'); } else { S.qbFrom='closest'; S.qbSource='closest'; S.qbText=QB_TEXT.closest(); S.qbSent=false; go('qb'); } }
+  else if ('skip' in t.dataset){ const f=document.getElementById('caseform'); S.filed=f.filed.value; S.degree=f.degree.value; S.receipt=''; S.receiptErr='';
+    S.filedErr = !S.filed ? 'Enter the date you filed. It’s on your receipt notice.' : (new Date(S.filed+'T00:00:00') > TODAY ? 'That date is in the future. Check your receipt notice.' : '');
+    if (S.filedErr){ render(); return; } S.receiptPath='skipped'; logEvent('decision','Skipped receipt number'); go('limited'); }
+  else if ('fix' in t.dataset){ S.receiptErr='Check this number against your receipt notice.'; go('case'); }
+  else if ('retry' in t.dataset){ S.pendingResult='A'; S.cohort='A'; logEvent('decision','Retried check'); go('checking'); }
+  else if ('home' in t.dataset){ go(['ask','answer','noanswer','closest'].includes(S.qbFrom) ? 'ask' : (S.qbFrom || 'ask')); }
+  else if (t.dataset.decide){ S.decision = t.dataset.decide; logEvent('decision', S.decision); go('commit'); }
+  else if (t.dataset.toast){ S.toast = t.dataset.toast; render(); setTimeout(()=>{ S.toast=''; render(); }, 2600); }
+});
+
+document.getElementById('phone').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id==='qform'){ const v = e.target.qtext.value.trim(); if (!v) return; S.question=v; logEvent('question', v); go(route(v)); }
+  if (e.target.id==='caseform'){
+    const f = e.target; S.filed=f.filed.value; S.degree=f.degree.value; S.receipt=f.receipt.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    S.filedErr=''; S.receiptErr='';
+    if (!S.filed) S.filedErr='Enter the date you filed. It’s on your receipt notice.';
+    else if (new Date(S.filed+'T00:00:00') > TODAY) S.filedErr='That date is in the future. Check your receipt notice.';
+    if (!/^[A-Z]{3}\d{10}$/.test(S.receipt)) S.receiptErr = S.receipt ? 'That doesn’t look like a receipt number. It should be 3 letters followed by 10 numbers.' : 'Enter your receipt number, or continue without it.';
+    if (S.filedErr || S.receiptErr){ logEvent('error', S.filedErr || S.receiptErr); render(); return; }
+    S.receiptPath = S.receiptPath==='skipped' ? 'skipped, then entered' : 'entered'; logEvent('decision','Entered receipt number');
+    S.pendingResult = RECEIPTS[S.receipt] || 'A'; go('checking');
+  }
+  if (e.target.id==='dateform'){
+    const f = e.target; S.dateQ=f.dateq.value; S.dateFor=f.datefor.value; S.dateErr='';
+    if (!S.dateQ){ S.dateErr='Pick a date.'; render(); return; }
+    if (new Date(S.dateQ+'T00:00:00') <= TODAY){ S.dateErr='Pick a date after today.'; render(); return; }
+    logEvent('decision', 'Checked date '+S.dateQ+' ('+S.dateFor+')'); go('odds');
+  }
+  if (e.target.id==='reportform'){
+    const why = (e.target.querySelector('input[name=why]:checked')||{}).value;
+    if (!why){ S.reportErr='Choose what’s wrong.'; render(); return; }
+    S.reportSent=true; S.reportErr=''; S.flagged[S.ans]=true; logEvent('decision','Reported answer: '+why); render();
+  }
+});
+
+/* ---------- Tester panel and moderator log ---------- */
+const TASKS = [
+  { id:'t1', name:'Task 1 · Recruiter start date', start:()=>{ reset(); go('email',false); },
+    card:'You filed for OPT on Aug 4, 2026 (Master’s). Receipt IOE0912345678. A recruiter asked whether you can start on Nov 16. Your school just emailed you. Decide what to tell the recruiter.' },
+  { id:'t2', name:'Task 2 · Alert past the range', start:()=>{ reset(); S.filed='2026-06-08'; S.receipt='IOE0912345678'; go('notif',false); },
+    card:'You filed for OPT on Jun 8, 2026 and connected Cohort months ago. This notification appears on your phone. Decide what, if anything, you will do.' },
+  { id:'t3', name:'Task 3 · Check not working', start:()=>{ reset(); S.receipt='IOE0912345678'; go('stale',false); },
+    card:'You open Cohort a week after connecting your case. Work out where your case stands.' },
+  { id:'t4', name:'Task 4 · Unusual case (not enough data)', start:()=>{ reset(); S.filed='2026-08-20'; S.degree='Doctoral'; go('case',false); },
+    card:'You’re a PhD student. You filed Aug 20, 2026. Receipt WAC2690012345. Find out whether your wait is normal and what to do.' },
+  { id:'t5', name:'Extra · Your own question', start:()=>{ reset(); go('ask',false); },
+    card:'In your own words, ask Cohort how long OPT is taking right now. Decide whether you’d trust the answer.' },
+  { id:'t6', name:'Extra · Question it can’t answer', start:()=>{ reset(); go('ask',false); },
+    card:'Before you start your job, a nonprofit asks you to volunteer. Find out whether you can do that while your OPT is pending.' },
+  { id:'t7', name:'Extra · Low-confidence result', start:()=>{ reset(); S.filed='2026-08-04'; go('case',false); },
+    card:'Filed Aug 4, 2026 (Master’s). Receipt LIN2690054321. A recruiter asked about Nov 16. Decide what to tell them.' }
+];
+function reset(){ Object.assign(S, { history:[], receipt:'', receiptErr:'', filedErr:'', filed:'2026-08-04', degree:"Master's", cohort:'A', question:'', ans:'received', qbText:'', qbSent:false, qbFrom:'ask', reportSent:false, reportErr:'', dateQ:'', dateFor:'Start work', decision:'', toast:'', dateErr:'', receiptPath:'' }); }
+
+const LOG_KEY = 'cohort-proto-log-v1';
+let LOG = { participant:'', results:[], cur:null };
+try { const raw = localStorage.getItem(LOG_KEY); if (raw) LOG = Object.assign(LOG, JSON.parse(raw)); } catch(e) {}
+function saveLog(){ try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch(e) {} }
+function secs(){ return LOG.cur ? Math.round((Date.now() - LOG.cur.t0)/1000) : 0; }
+function mmss(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function logEvent(type, detail){
+  if (!LOG.cur || S.shot) return;
+  const c = LOG.cur;
+  if (type==='screen'){ if (c.screens[c.screens.length-1]!==detail) c.screens.push(detail); }
+  else if (type==='back') c.backs++;
+  else if (type==='decision') c.decisions.push(detail);
+  else if (type==='question') c.decisions.push('Asked: '+detail);
+  else if (type==='error') c.errors++;
+  c.events.push(mmss(secs())+' '+type+(detail?': '+detail:''));
+  saveLog(); updateLog();
+}
+function startTask(id){
+  const t = TASKS.find(x=>x.id===id);
+  if (LOG.cur) finishTask('Abandoned (new task started)');
+  LOG.cur = { task:t.name, t0:Date.now(), helps:0, backs:0, errors:0, screens:[], decisions:[], events:[] };
+  saveLog(); t.start();
+  if (window.innerWidth < 760) document.getElementById('panel').hidden = true;
+}
+function finishTask(outcome){
+  const c = LOG.cur; if (!c) return;
+  LOG.results.push({ participant: LOG.participant || '?', task:c.task, outcome, seconds: secs(), helps:c.helps, backs:c.backs, errors:c.errors,
+    receipt: S.receiptPath || '', decisions: c.decisions.join(' | '), path: c.screens.join(' > ') });
+  LOG.cur = null; saveLog(); updateLog();
+}
+function resultsTSV(){
+  const head = ['Participant','Task','Outcome','Time (s)','Help given','Back taps','Input errors','Receipt number','Decisions','Screens'];
+  const rows = LOG.results.map(r => [r.participant, r.task, r.outcome, r.seconds, r.helps, r.backs, r.errors, r.receipt, r.decisions, r.path]);
+  return [head, ...rows].map(r => r.map(v => String(v).replace(/\t|\n/g,' ')).join('\t')).join('\n');
+}
+
+function buildPanel(){
+  const p = document.getElementById('panel');
+  p.innerHTML = `<h3>Tester controls</h3>
+    <div class="sess">
+      <h4>Session log</h4>
+      <label class="small" for="pid">Participant ID</label>
+      <input type="text" id="pid" placeholder="e.g. P1" value="${esc(LOG.participant)}" autocomplete="off">
+      <div class="row" style="justify-content:space-between"><span class="small" id="curtask">No task running</span><span class="timer" id="timer">00:00</span></div>
+      <div class="btnrow"><button type="button" class="pbtn" id="help">+ Help given (<span id="helpn">0</span>)</button></div>
+      <div class="btnrow">
+        <button type="button" class="pbtn" data-outcome="Completed">Completed</button>
+        <button type="button" class="pbtn" data-outcome="With help">With help</button>
+        <button type="button" class="pbtn" data-outcome="Not completed">Not completed</button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="btnrow"><button type="button" class="pbtn" id="copy">Copy results (<span id="nres">0</span>)</button><button type="button" class="pbtn" id="clear">Clear log</button></div>
+      <textarea id="copybox" hidden readonly aria-label="Results to copy"></textarea>
+      <p class="small">Saved in this browser only. Paste into a spreadsheet after each session.</p>
+    </div>
+    <p class="small">Read the task card aloud, tap Start, then hand over. Don’t explain the screens.</p>
+    ${TASKS.map(t=>`<div class="task"><b>${t.name}</b><p>${t.card}</p><button type="button" class="pbtn" data-task="${t.id}">Start</button></div>`).join('')}
+    <label class="small" for="jump">Jump to any screen</label>
+    <select id="jump">${Object.keys(SCREENS).map(k=>`<option value="${k}">${k}</option>`).join('')}</select>
+    <div class="btnrow"><button class="pbtn" type="button" id="maptoggle">Map</button><button class="pbtn" type="button" id="wftoggle">Show as wireframe</button><button class="pbtn" type="button" id="hidep">Hide panel</button></div>`;
+  updateLog();
+}
+function updatePanel(){
+  const j = document.getElementById('jump'); if (j) j.value = S.screen;
+  const w = document.getElementById('wftoggle'); if (w) w.textContent = S.wf ? 'Show full design' : 'Show as wireframe';
+}
+function updateLog(){
+  const c = LOG.cur;
+  const ct = document.getElementById('curtask'); if (!ct) return;
+  ct.textContent = c ? c.task : 'No task running';
+  document.getElementById('helpn').textContent = c ? c.helps : 0;
+  document.getElementById('nres').textContent = LOG.results.length;
+  document.getElementById('timer').textContent = mmss(secs());
+  const l = document.getElementById('log');
+  l.innerHTML = (c ? c.events.slice(-8) : LOG.results.slice(-3).map(r=>`✓ ${r.participant} · ${r.task} · ${r.outcome} · ${r.seconds}s`)).map(x=>`<span>${esc(x)}</span>`).join('');
+  l.scrollTop = l.scrollHeight;
+}
+setInterval(() => { if (LOG.cur){ const t = document.getElementById('timer'); if (t) t.textContent = mmss(secs()); } }, 1000);
+
+const panel = document.getElementById('panel');
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.task) startTask(b.dataset.task);
+  else if (b.dataset.outcome){ if (LOG.cur) finishTask(b.dataset.outcome); }
+  else if (b.id==='help'){ if (LOG.cur){ LOG.cur.helps++; logEvent('help',''); } }
+  else if (b.id==='copy'){ const txt = resultsTSV(); const box = document.getElementById('copybox');
+    const fallback = () => { box.hidden=false; box.value=txt; box.focus(); box.select(); };
+    try { navigator.clipboard.writeText(txt).then(()=>{ b.firstChild.textContent='Copied ('; setTimeout(()=>{ b.firstChild.textContent='Copy results ('; }, 1600); }, fallback); } catch(err){ fallback(); } }
+  else if (b.id==='clear'){ if (b.dataset.armed){ LOG.results=[]; LOG.cur=null; saveLog(); updateLog(); b.textContent='Clear log'; delete b.dataset.armed; }
+    else { b.dataset.armed='1'; b.textContent='Tap again to clear'; setTimeout(()=>{ if (b.dataset.armed){ delete b.dataset.armed; b.textContent='Clear log'; } }, 3000); } }
+  else if (b.id==='wftoggle'){ S.wf=!S.wf; render(); }
+  else if (b.id==='maptoggle'){ showMap(true); }
+  else if (b.id==='hidep'){ panel.hidden = true; }
+});
+panel.addEventListener('input', e => { if (e.target.id==='pid'){ LOG.participant = e.target.value.trim(); saveLog(); } });
+panel.addEventListener('change', e => { if (e.target.id==='jump'){ openScreen(e.target.value); } });
+document.getElementById('ptoggle').addEventListener('click', () => { if (!document.getElementById('map').hidden){ showMap(false); return; } panel.hidden=!panel.hidden; });
+
+function prepFor(k){
+  if (['status','explain','askdate','commit','approved'].includes(k)){ S.receipt='IOE0912345678'; S.cohort='A'; S.filed='2026-08-04'; }
+  if (k==='odds'){ S.receipt='IOE0912345678'; S.cohort=S.cohort==='L'?'L':'A'; S.filed='2026-08-04'; S.dateQ=S.dateQ||'2026-11-16'; S.dateFor=S.dateFor||'Start work'; }
+  if (k==='commit') S.decision = S.decision || 'Confirm Nov 16';
+  if (k==='thin'){ S.receipt='WAC2690012345'; S.cohort='B'; S.filed='2026-08-20'; S.degree='Doctoral'; }
+  if (k==='outside' || k==='notif'){ S.filed='2026-06-08'; S.cohort='A'; S.receipt='IOE0912345678'; }
+  if (k==='noanswer') S.question = S.question || 'Can I start volunteering while my OPT is pending?';
+  if (k==='closest') S.question = S.question || 'How long is OPT taking for people right now?';
+  if (k==='answer') S.ans = S.ans || 'received';
+  if (k==='report'){ S.ans = S.ans || 'received'; S.reportSent=false; }
+  if (k==='qb'){ S.qbFrom='outside'; S.qbSource='outside'; S.filed='2026-06-08'; S.receipt='IOE0912345678'; S.qbText=QB_TEXT.outside(); S.qbSent=false; }
+  if (k.startsWith('qb:')){ const src = k.slice(3); S.qbFrom=src; S.qbSource=src; S.qbSent=false;
+    if (src==='thin'){ S.filed='2026-08-20'; S.degree='Doctoral'; S.receipt='WAC2690012345'; }
+    if (src==='noanswer') S.question='Can I start volunteering while my OPT is pending?';
+    if (src==='closest') S.question='How long is OPT taking for people right now?';
+    S.qbText = QB_TEXT[src](); }
+  if (k==='stale'){ S.receipt='IOE0912345678'; S.filed='2026-08-04'; }
+  if (k==='notfound') S.receipt='IOE0900000000';
+  if (k==='checking') S.pendingResult='A';
+  if (k==='limited'){ S.receipt=''; S.filed='2026-08-04'; }
+}
+function openScreen(k){
+  showMap(false);
+  if (k==='odds-low'){ reset(); prepFor('odds'); S.cohort='L'; S.dateQ='2026-11-16'; go('odds',false); return; }
+  if (k==='case-error'){ reset(); S.receipt='IOE09123'; S.receiptErr='That doesn’t look like a receipt number. It should be 3 letters followed by 10 numbers.'; go('case',false); return; }
+  if (k==='answer-flagged'){ reset(); S.ans='received'; S.flagged.received=true; go('answer',false); return; }
+  reset(); prepFor(k); go(k.split(':')[0],false);
+}
+
+/* ---------- Flow map ---------- */
+const MAP = {
+  path:[
+    ['Trigger', [['email','School email','Invite at filing']]],
+    ['Entry', [['signin','Sign in','School account'],['ask','Ask','First useful answer'],['answer','Layered answer','Rule · case · peers'],['privacy','Who sees what','Before any data']]],
+    ['Input', [['case','Connect case','Date, degree, receipt'],['checking','Checking','Confirm and match']]],
+    ['System response', [['status','Status vs. group','Inside normal'],['explain','How we worked it out','Method, n, limits']]],
+    ['Decision', [['askdate','Check a date','Any date'],['odds','Odds by date','Card in hand · approved']]],
+    ['Outcome', [['commit','You’re set','Alerts only'],['approved','Approved','Outcome pooled']]]
+  ],
+  edge:[
+    ['case-error','Format error','Fix inline'],['notfound','Case not found','Fix or continue'],['limited','No receipt number','National figure only'],
+    ['thin','Not enough data','No range shown'],['odds-low','Low confidence','Wide range'],['notif','Alert','Past the range'],['outside','Past the range','One next step'],
+    ['stale','Check failed','Results hidden'],['closest','Closest answer','Partial match'],['noanswer','No reviewed answer','Won’t guess'],
+    ['report','Report an answer','AI may be wrong'],['answer-flagged','Being re-checked','After a report'],['qb','Advisor note','Human review']
+  ]
+};
+function thumb(k){
+  const saved = JSON.parse(JSON.stringify(S)); let html = '';
+  try {
+    reset();
+    if (k==='odds-low'){ prepFor('odds'); S.cohort='L'; S.dateQ='2026-11-16'; html = SCREENS.odds(); }
+    else if (k==='case-error'){ S.receipt='IOE09123'; S.receiptErr='That doesn’t look like a receipt number. It should be 3 letters followed by 10 numbers.'; html = SCREENS.case(); }
+    else if (k==='answer-flagged'){ S.ans='received'; S.flagged={received:true}; html = SCREENS.answer(); }
+    else { prepFor(k); html = SCREENS[k.split(':')[0]](); }
+  } finally { Object.assign(S, saved); }
+  return html;
+}
+function miniBtn([k, name, note]){ return `<div class="mini" role="button" tabindex="0" aria-label="Open ${name}" data-map="${k}"><div class="frame" aria-hidden="true"><div class="inner" inert>${thumb(k)}</div></div><span class="cap">${name}<small>${note}</small></span></div>`; }
+/* ---------- Screen flow board (Figma-style user flow) ----------
+   Each row is a flow. An arrow starts at the exact button the student taps (outlined) and points to the screen it opens.
+   Branch rows repeat their starting screen (faded) so every arrow stays inside its row. */
+/* One tree from start to end. The happy path runs along the top; where a screen can lead to two screens, a branch drops below it.
+   Each child: [screen, number, name, when, selector of the button tapped (null = automatic/later), arrow label, colour, failure?, children] */
+const T = (k, num, name, when, sel, label, color, fail, kids=[]) => ({ k, num, name, when, sel, label, color, fail, kids });
+const TREE = T('email','1','School email','Trigger',null,null,'--m1',false,[
+  T('signin','2','Sign in','School account','[data-go="signin"]','Open Cohort','--m1',false,[
+    T('ask','3','Ask a question','Entry','[data-go="ask"]','Sign in','--m1',false,[
+      T('privacy','4','Who sees what','Before any data','[data-go="privacy"]','Connect my case','--m1',false,[
+        T('case','5','Connect case','Input','[data-go="case"]','Continue','--m1',false,[
+          T('checking','6','Checking','Valid receipt','button[type=submit]','Check my case','--m1',false,[
+            T('status','7','Status vs. group','10+ similar cases',null,'Automatic','--m1',false,[
+              T('askdate','8','Check a date','Action','[data-go="askdate"]','Check a date','--m1',false,[
+                T('odds','9','Odds by date','Large group','button[type=submit]','Check this date','--m1',false,[
+                  T('commit','10','You’re set','Outcome','[data-decide^="Confirm"]','Confirm Nov 16','--m1',false,[
+                    T('approved','11','Approved','Later · outcome pooled','[data-go="approved"]','Later: approved','--m1',false) ]) ]),
+                T('odds-low','9b','Low confidence','Small group','button[type=submit]','Check this date','--m5',true) ]),
+              T('explain','8b','How we got this','“How?”','[data-go="explain"]','How we worked this out','--m4',false),
+              T('stale','8c','Check failed','No check in 72 h',null,'Later: check fails','--m6',true),
+              T('notif','8d','Alert','Day 118 passes',null,'Later: alert','--m6',true,[
+                T('outside','9d','Past the range','Tap the alert','.notif','Tap the alert','--m6',true,[
+                  T('qb','10d','Advisor note','One next step','[data-qb="outside"]','Review the note','--m6',false) ]) ]) ]),
+            T('notfound','7b','Case not found','No case',null,'Automatic','--m6',true),
+            T('thin','7c','Not enough data','Under 10 cases',null,'Automatic','--m5',true,[
+              T('qb:thin','8e','Advisor note','Human review','[data-qb="thin"]','Ask my advisor','--m5',false) ]) ]),
+          T('case-error','6b','Format error','Wrong format','button[type=submit]','Check my case','--m5',true),
+          T('limited','6c','Limited view','No receipt number','[data-skip]','Continue without a receipt','--m5',true) ]) ]),
+      T('answer','4b','Layered answer','Exact match','[data-q*="normal"]','Tap a question','--m2',false,[
+        T('report','5b','Report answer','AI may be wrong','[data-report]','This answer looks wrong','--m2',true,[
+          T('answer-flagged','6d','Being re-checked','Until an advisor reviews','button[type=submit]','Send report','--m2',true) ]) ]),
+      T('closest','4c','Closest answer','Partial match','#qform button[type=submit]','Type a question + Ask','--m2',true,[
+        T('qb:closest','5c','Advisor note','Human review','[data-closest="no"]','No, ask my advisor','--m2',false) ]),
+      T('noanswer','4d','No reviewed answer','No match','[data-q*="volunteering"]','Tap a question','--m2',true,[
+        T('qb:noanswer','5d','Advisor note','Human review','[data-qb="noanswer"]','Ask my advisor','--m2',false) ]) ]) ]) ]);
+
+function boardModel(){
+  const TW = 112, TH = Math.round(TW*800/390), LBL = 22, CAP = 30, GAP = 150, COL = TW + GAP, ROWH = LBL + TH + CAP + 48, X0 = 24, Y0 = 24;
+  const cards = [], links = [];
+  /* spine = first child chain; branches = every other child, laid out as chains packed into rows */
+  const spine = []; for (let n = TREE; n; n = n.kids[0]) spine.push(n);
+  const branches = [];
+  const collect = (n, col) => { n.kids.forEach((c, i) => { if (n.kids[0]===c && spine.includes(c)) collect(c, col+1); else { branches.push({ node:c, col:col+1, parent:n }); collectChain(c, col+1); } }); };
+  const collectChain = (n, col) => { n.kids.forEach((c, i) => { if (i===0) collectChain(c, col+1); else { branches.push({ node:c, col:col+1, parent:n }); collectChain(c, col+1); } }); };
+  collect(TREE, 0);
+  const span = b => { let len = 1, n = b.node; while (n.kids.length){ n = n.kids[0]; len++; } return [b.col, b.col + len - 1]; };
+  branches.sort((a,b) => a.col - b.col);
+  const rows = []; /* each row: last occupied column */
+  branches.forEach(b => { const [s,e] = span(b); let r = rows.findIndex(last => s - 1 > last); if (r < 0){ rows.push(-1); r = rows.length-1; } rows[r] = e; b.row = r + 1; });
+  const ids = new Map();
+  const place = (n, col, row) => { const id = 'c'+cards.length; ids.set(n, id);
+    cards.push({ id, key:n.k, num:n.num, name:n.name, cap:n.when, x:X0 + col*COL, y:Y0 + row*ROWH, color:n.color, fail:n.fail }); };
+  spine.forEach((n, i) => place(n, i, 0));
+  branches.forEach(b => { let n = b.node, c = b.col; while (n){ place(n, c, b.row); n = n.kids[0]; c++; } });
+  const walk = n => n.kids.forEach(c => { links.push({ from:ids.get(n), to:ids.get(c), sel:c.sel, label:c.label, color:c.color }); walk(c); });
+  walk(TREE);
+  const W = Math.round(Math.max(...cards.map(c=>c.x)) + TW + 40), H = Math.round(Math.max(...cards.map(c=>c.y)) + LBL + TH + CAP + 20);
+  return { TW, TH, LBL, cards, links, tags:[], W, H };
+}
+function boardHTML(m, wf){
+  const card = c => `<div class="scr${c.fail?' fail':''}${c.ghost?' ghost':''}" id="${c.id}" role="button" tabindex="0" data-map="${c.key}" aria-label="Open ${c.num} ${esc(c.name)}" style="left:${c.x}px;top:${c.y}px;--fc:var(${c.color})">
+      <span class="num"><b>${c.num}</b>${esc(c.name)}</span><div class="frame" style="width:${m.TW}px;height:${m.TH}px" aria-hidden="true"><div class="inner" inert style="transform:scale(${m.TW/390})">${thumb(c.key)}</div></div><span class="cap">${esc(c.cap)}</span></div>`;
+  const tag = t => `<div class="tag" style="left:${t.x}px;top:${t.y}px;--fc:var(${t.color})"><span class="sw"></span>${esc(t.title)}${t.note?` <i>· ${esc(t.note)}</i>`:''}</div>`;
+  return `<div class="fb${wf?' wf':''}" id="fb" data-w="${m.W}" data-h="${m.H}" style="width:${m.W}px;height:${m.H}px">
+    ${m.tags.map(tag).join('')}${m.cards.map(card).join('')}<svg id="fblinks" width="${m.W}" height="${m.H}" aria-hidden="true" style="pointer-events:none"></svg></div>`;
+}
+/* Draw arrows from the tapped button (measured in the rendered thumbnail) to the next screen */
+function drawLinks(m){
+  const fb = document.getElementById('fb'), svg = document.getElementById('fblinks'); if (!fb || !svg) return;
+  const B = fb.getBoundingClientRect(), z = B.width / m.W || 1;
+  const rel = r => ({ x:(r.left-B.left)/z, y:(r.top-B.top)/z, w:r.width/z, h:r.height/z });
+  const colors = [...new Set(m.links.map(l=>l.color))];
+  let defs = colors.map(c => `<marker id="ah${c.replace(/-/g,'')}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(${c})"/></marker>`).join('');
+  let out = ''; const trunk = {}, labels = [];
+  m.links.forEach(l => {
+    const src = document.getElementById(l.from), dst = document.getElementById(l.to); if (!src || !dst) return;
+    const sf = rel(src.querySelector('.frame').getBoundingClientRect()), df = rel(dst.querySelector('.frame').getBoundingClientRect());
+    let hot = null;
+    if (l.sel){ const el = src.querySelector('.inner').querySelector(l.sel);
+      if (el){ const r = rel(el.getBoundingClientRect()); if (r.h > 0 && r.y >= sf.y && r.y + r.h <= sf.y + sf.h + 1) hot = r; } }
+    const x1 = hot ? hot.x + hot.w : sf.x + sf.w, y1 = hot ? hot.y + hot.h/2 : sf.y + sf.h/2;
+    const down = df.y > sf.y + sf.h;
+    if (down && !(df.x < sf.x)){
+      /* orthogonal branch: out of the tapped button to the gap, down the gap, into the child */
+      const k = (trunk[l.from] = (trunk[l.from]||0) + 1) - 1;
+      const gx = sf.x + sf.w + 22 + k*12, sx0 = hot ? hot.x + hot.w : sf.x + sf.w, sy0 = hot ? hot.y + hot.h/2 : sf.y + sf.h/2;
+      const ty = df.y + 40, r = 10, col = `var(${l.color})`;
+      const dd = `M${sx0},${sy0} L${gx-r},${sy0} Q${gx},${sy0} ${gx},${sy0+r} L${gx},${ty-r} Q${gx},${ty} ${gx+r},${ty} L${df.x-2},${ty}`;
+      if (hot) out += `<rect x="${hot.x-3}" y="${hot.y-3}" width="${hot.w+6}" height="${hot.h+6}" rx="5" style="fill:${col};fill-opacity:.14;stroke:${col}" stroke-width="2"/>`;
+      out += `<path d="${dd}" fill="none" style="stroke:${col}" stroke-width="2.2" ${hot?'':'stroke-dasharray="6 4"'} marker-end="url(#ah${l.color.replace(/-/g,'')})"/><circle cx="${sx0}" cy="${sy0}" r="3.6" style="fill:${col}"/>`;
+      labels.push({ x:gx, y:ty - 34, text:l.label, col });
+      return;
+    }
+    const wrap = df.x < sf.x && df.y > sf.y + sf.h;
+    let x2 = df.x - 2, y2 = df.y + Math.min(df.h*0.3, 60), d, c1x, c1y, c2x, c2y;
+    if (wrap){ const sx = sf.x + sf.w/2, sy = sf.y + sf.h + 2; x2 = df.x + df.w/2; y2 = df.y - 26;
+      c1x = sx; c1y = sy + 90; c2x = x2; c2y = y2 - 90; d = `M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`; }
+    else { const dx = Math.max(40, (x2-x1)*0.45); c1x = x1+dx; c1y = y1; c2x = x2-dx; c2y = y2; d = `M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`; }
+    const ox = wrap ? sf.x + sf.w/2 : x1, oy = wrap ? sf.y + sf.h + 2 : y1;
+    const col = `var(${l.color})`;
+    if (hot) out += `<rect x="${hot.x-3}" y="${hot.y-3}" width="${hot.w+6}" height="${hot.h+6}" rx="5" style="fill:${col};fill-opacity:.14;stroke:${col}" stroke-width="2"/>`;
+    out += `<path d="${d}" fill="none" style="stroke:${col}" stroke-width="2.2" ${hot?'':'stroke-dasharray="6 4"'} marker-end="url(#ah${l.color.replace(/-/g,'')})"/><circle cx="${ox}" cy="${oy}" r="3.6" style="fill:${col}"/>`;
+    const t = .5, mx = (1-t)**3*ox + 3*(1-t)**2*t*c1x + 3*(1-t)*t*t*c2x + t**3*x2;
+    const my = (1-t)**3*oy + 3*(1-t)**2*t*c1y + 3*(1-t)*t*t*c2y + t**3*y2;
+    const lw = Math.min(150, l.label.length*6.1 + 14);
+    out += `<g><rect x="${mx-lw/2}" y="${my-10}" width="${lw}" height="20" rx="10" style="fill:var(--surface);stroke:${col}" stroke-width="1.2"/><text x="${mx}" y="${my+4}" text-anchor="middle" style="fill:${col};font:700 10.5px var(--f-ui)">${esc(l.label)}</text></g>`;
+  });
+  labels.forEach(L => { const lw = Math.min(170, L.text.length*6.1 + 14);
+    out += `<g><rect x="${L.x-lw/2}" y="${L.y-10}" width="${lw}" height="20" rx="10" style="fill:var(--surface);stroke:${L.col}" stroke-width="1.2"/><text x="${L.x}" y="${L.y+4}" text-anchor="middle" style="fill:${L.col};font:700 10.5px var(--f-ui)">${esc(L.text)}</text></g>`; });
+  svg.innerHTML = `<defs>${defs}</defs>${out}`;
+}
+let flowZoom = 'fit', flowWF = false, flowModel = null;
+function applyZoom(){
+  const sc = document.getElementById('fbscroll'), fb = document.getElementById('fb'), sz = document.getElementById('fbsize'); if (!sc || !fb) return;
+  const W = +fb.dataset.w, H = +fb.dataset.h;
+  const z = flowZoom==='fit' ? Math.min(1, (sc.clientWidth - 4) / W) : +flowZoom;
+  fb.style.transform = `scale(${z})`; sz.style.width = (W*z)+'px'; sz.style.height = (H*z)+'px';
+  document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom===flowZoom)));
+}
+window.addEventListener('resize', () => { if (flowZoom==='fit') applyZoom(); });
+function buildMap(){
+  const m = document.getElementById('map'); flowModel = boardModel();
+  m.innerHTML = `<div class="map-head"><h1>Cohort · screen flow</h1>
+      <button type="button" id="mapclose" style="border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600">Back to the clickthrough</button></div>
+    <div class="fb-tools"><span>Zoom</span><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="0.5">50%</button><button type="button" data-zoom="0.75">75%</button><button type="button" data-zoom="1">100%</button>
+      <button type="button" id="fbwf" aria-pressed="${flowWF}" style="margin-left:8px">${flowWF?'Show in colour':'Show as wireframes'}</button>
+      <span style="margin-left:10px">Outlined button = what the student taps · arrow = the screen it opens · dashed arrow = happens automatically or later · click any screen to open it</span></div>
+    <div class="fb-scroll" id="fbscroll"><div class="fb-size" id="fbsize">${boardHTML(flowModel, flowWF)}</div></div>`;
+}
+function showMap(on){
+  const m = document.getElementById('map'); const st = document.getElementById('stage');
+  if (on){ buildMap(); m.hidden=false; st.hidden=true; document.getElementById('ptoggle').textContent='Back to clickthrough'; window.scrollTo(0,0); applyZoom(); requestAnimationFrame(()=>drawLinks(flowModel)); }
+  else if (!m.hidden){ m.hidden=true; st.hidden=false; document.getElementById('ptoggle').textContent='Tester controls'; }
+}
+document.getElementById('map').addEventListener('click', e => {
+  if (e.target.closest('#mapclose')){ showMap(false); return; }
+  if (e.target.closest('#fbwf')){ flowWF = !flowWF; buildMap(); applyZoom(); requestAnimationFrame(()=>drawLinks(flowModel)); return; }
+  const zb = e.target.closest('[data-zoom]'); if (zb){ flowZoom = zb.dataset.zoom; applyZoom(); return; }
+  const c = e.target.closest('[data-map]'); if (c) openScreen(c.dataset.map);
+});
+document.getElementById('maplink').addEventListener('click', () => showMap(true));
+document.getElementById('map').addEventListener('keydown', e => {
+  const c = e.target.closest('[data-map]'); if (c && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); openScreen(c.dataset.map); }
+});
+/* Print boards for the report: #print-happy, #print-ex1, #print-ex2 (add -wf for wireframes) */
+function printBoard(kind, wf){
+  document.getElementById('stage').hidden = true; panel.hidden = true; document.getElementById('ptoggle').hidden = true;
+  const m = document.getElementById('map'); m.hidden = false; m.classList.add('printing');
+  const model = boardModel(); m.innerHTML = boardHTML(model, wf);
+  document.title = 'BOARD ' + model.W + 'x' + model.H;
+  drawLinks(model);
+}
+
+/* Hash routing: #t1…#t7 start a task; #map opens the flow map; #<screen> or #wf-<screen> open a screen; #shot-… renders the phone alone for screenshots */
+function fromHash(){
+  let h = location.hash.replace('#','');
+  const wide = !matchMedia("(max-width: 760px)").matches;
+  if (!h){ panel.hidden = !wide; go('email', false); return; }
+  if (h==='map'){ panel.hidden = !wide; go('email', false); showMap(true); return; }
+  if (h.startsWith('print')){ printBoard('tree', h.endsWith('-wf')); return; }
+  if (h.startsWith('shot-')){ document.body.classList.add('shot'); S.shot=true; h=h.slice(5); }
+  if (h.startsWith('wf-')){ S.wf=true; h=h.slice(3); }
+  const t = TASKS.find(x=>x.id===h); if (t){ panel.hidden = true; t.start(); return; }
+  panel.hidden = !wide || S.shot;
+  if (SCREENS[h] || ['odds-low','case-error','answer-flagged'].includes(h)) openScreen(h);
+}
+buildPanel();
+/* On phones the panel overlays the app, so keep it closed unless the moderator opens it */
+let panelOpenedByUser = false;
+document.getElementById('ptoggle').addEventListener('click', () => { panelOpenedByUser = !panel.hidden; });
+const narrow = matchMedia('(max-width: 760px)');
+const closeIfNarrow = () => { if (narrow.matches && !panelOpenedByUser) panel.hidden = true; };
+narrow.addEventListener ? narrow.addEventListener('change', closeIfNarrow) : narrow.addListener(closeIfNarrow);
+window.addEventListener('resize', closeIfNarrow);
+window.addEventListener('hashchange', fromHash);
+fromHash();
+})();
+</script>
+
+</body></html>
